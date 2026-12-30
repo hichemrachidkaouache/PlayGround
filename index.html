@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Quiz Rush</title>
+  <style>
+    :root { --ink:#172035; --muted:#747d91; --orange:#ff7043; --cream:#fff8ed; --yellow:#ffc857; --green:#27c58a; --red:#ff5d69; --line:#e8e5df; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter, ui-rounded, "Segoe UI", system-ui, sans-serif; color:var(--ink); background:radial-gradient(circle at 5% 10%,#fff0bd 0 8%,transparent 22%),linear-gradient(135deg,#fdfbf6,#f6f8ff); overflow-x:hidden; }
+    button { font:inherit; }
+    .shell { min-height:100vh; display:grid; grid-template-rows:auto 1fr; }
+    header { height:82px; display:flex; align-items:center; justify-content:space-between; max-width:1180px; width:100%; margin:auto; padding:0 28px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:900; letter-spacing:-.5px; font-size:20px; }
+    .logo { width:44px;height:44px;border-radius:14px;background:var(--ink);display:grid;place-items:center;transform:rotate(-4deg);box-shadow:0 7px 0 #ff7043; }
+    .logo span { color:white;font-size:24px;transform:rotate(4deg); }
+    .header-right { display:flex; gap:10px; align-items:center; }
+    .pill { height:42px;border:1px solid var(--line);background:white;border-radius:999px;padding:0 16px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;box-shadow:0 4px 18px rgba(27,32,53,.05); }
+    .sound { width:42px;padding:0;justify-content:center;cursor:pointer; }
+    main { width:min(1180px,calc(100% - 56px)); margin:auto; display:grid; align-content:center; padding:24px 0 48px; }
+    .screen { display:none; animation:in .35s ease; }
+    .screen.active { display:block; }
+    @keyframes in { from { opacity:0; transform:translateY(8px)} to {opacity:1;transform:none} }
+
+    .home { display:grid; grid-template-columns:1.05fr .95fr; gap:54px; align-items:center; }
+    .eyebrow { color:#d75333;text-transform:uppercase;letter-spacing:2.5px;font-size:12px;font-weight:900;margin-bottom:12px; }
+    h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(52px,7vw,88px);line-height:.88;margin:0 0 22px;letter-spacing:-5px; }
+    h1 em { color:var(--orange);font-style:normal; }
+    .intro { color:var(--muted);font-size:17px;line-height:1.65;max-width:520px; }
+    .topics { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:28px 0; }
+    .topic { border:1.5px solid var(--line);background:white;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:11px;font-weight:850;cursor:pointer;transition:.18s;text-align:left; }
+    .topic:hover { transform:translateY(-2px);border-color:#d0cbbc; }
+    .topic.selected { border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,112,67,.12); }
+    .topic-icon { width:38px;height:38px;border-radius:12px;background:#fff1e9;display:grid;place-items:center;font-size:20px; }
+    .start { border:0;border-radius:17px;background:var(--ink);color:white;height:60px;padding:0 28px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 9px 0 #d8d7d1;transition:.15s; }
+    .start:hover { transform:translateY(-2px);box-shadow:0 11px 0 #d8d7d1; }
+    .start:active { transform:translateY(5px);box-shadow:0 4px 0 #d8d7d1; }
+
+    .hero-card { min-height:500px;background:var(--ink);border-radius:38px;position:relative;overflow:hidden;padding:38px;color:white;box-shadow:0 28px 60px rgba(23,32,53,.16); }
+    .hero-card:before { content:"";position:absolute;width:340px;height:340px;border:54px solid rgba(255,200,87,.12);border-radius:50%;right:-180px;bottom:-160px; }
+    .bubble { position:absolute;border-radius:50%;display:grid;place-items:center;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.18); }
+    .b1 { width:110px;height:110px;right:42px;top:44px;background:var(--yellow);color:var(--ink);font-size:42px;transform:rotate(8deg); }
+    .b2 { width:78px;height:78px;right:142px;bottom:72px;background:var(--orange);font-size:25px;transform:rotate(-9deg); }
+    .b3 { width:58px;height:58px;left:36px;bottom:58px;background:#74d6bd;font-size:20px; }
+    .card-label { color:#adb5c7;font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:900; }
+    .mega-time { font-family:Georgia,serif;font-size:170px;line-height:.9;margin:96px 0 0;letter-spacing:-12px; }
+    .mega-time span { color:var(--yellow); }
+
+    .game-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:20px; }
+    .progress-wrap { flex:1;max-width:520px;margin-right:30px; }
+    .progress-meta { display:flex;justify-content:space-between;font-size:13px;font-weight:900;margin-bottom:8px; }
+    .track { height:8px;background:#e4e5e5;border-radius:99px;overflow:hidden; }
+    .bar { height:100%;width:10%;background:var(--orange);transition:.3s;border-radius:99px; }
+    .question-card { background:white;border:1px solid var(--line);border-radius:30px;min-height:520px;padding:34px 44px 40px;box-shadow:0 18px 50px rgba(23,32,53,.07);position:relative; }
+    .question-top { display:flex;align-items:flex-start;justify-content:space-between; }
+    .timer { width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--orange) var(--degrees),#edf0f3 0);position:relative;flex:0 0 auto; }
+    .timer:after { content:"";position:absolute;inset:7px;background:white;border-radius:50%; }
+    .timer strong { z-index:1;font-size:29px; }
+    .category { color:var(--orange);font-weight:900;font-size:12px;letter-spacing:1.5px;text-transform:uppercase; }
+    h2 { font-family:Georgia,serif;font-size:clamp(28px,4vw,43px);line-height:1.12;max-width:780px;margin:12px 0 28px;letter-spacing:-1.5px; }
+    .answers { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+    .answer { min-height:78px;border:1.5px solid var(--line);background:#fff;border-radius:17px;padding:12px 18px;display:flex;align-items:center;gap:14px;text-align:left;font-weight:800;cursor:pointer;transition:.16s;color:var(--ink); }
+    .answer:hover:not(:disabled) { border-color:#9caaae;transform:translateY(-2px);box-shadow:0 7px 18px rgba(23,32,53,.06); }
+    .answer:disabled { cursor:default; }
+    .letter { width:38px;height:38px;border-radius:11px;background:#f2f3f5;display:grid;place-items:center;flex:0 0 auto;font-size:13px;color:#788091; }
+    .answer.correct { border-color:var(--green);background:#effaf6; }
+    .answer.correct .letter { background:var(--green);color:white; }
+    .answer.wrong { border-color:var(--red);background:#fff2f3; }
+    .answer.wrong .letter { background:var(--red);color:white; }
+    .answer.hidden-answer { opacity:.18;pointer-events:none; }
+    .game-foot { display:flex;justify-content:space-between;align-items:center;margin-top:18px; }
+    .lifeline { border:1px solid var(--line);background:white;border-radius:14px;height:48px;padding:0 15px;font-weight:900;cursor:pointer; }
+    .lifeline.used { opacity:.35;cursor:not-allowed;text-decoration:line-through; }
+
+    .result { max-width:760px;margin:auto;text-align:center; }
+    .result-orb { width:150px;height:150px;border-radius:50%;background:var(--yellow);margin:0 auto 24px;display:grid;place-items:center;box-shadow:0 0 0 14px #fff2c7; }
+    .result-orb strong { font-family:Georgia,serif;font-size:54px; }
+    .result h2 { margin:12px auto 8px; }
+    .result p { color:var(--muted); }
+    .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0; }
+    .stat { background:white;border:1px solid var(--line);border-radius:18px;padding:18px; }
+    .stat strong { display:block;font-size:24px; }
+    .stat span { color:var(--muted);font-size:12px;text-transform:uppercase;font-weight:900;letter-spacing:1px; }
+
+    @media (max-width:800px) {
+      header { height:68px;padding:0 18px; }.header-right .pill:first-child { display:none; }
+      main { width:min(100% - 28px,640px);padding:12px 0 24px; }
+      .home { grid-template-columns:1fr;gap:28px; }.hero-card { display:none; }
+      h1 { font-size:56px;letter-spacing:-3px; }.intro { font-size:15px; }.topics { margin:20px 0; }
+      .question-card { min-height:480px;padding:24px 18px 22px;border-radius:22px; }.question-top { align-items:center; }
+      .timer { width:68px;height:68px; }.timer strong { font-size:24px; }
+      h2 { font-size:29px;margin:16px 0 22px; }.answers { grid-template-columns:1fr; }.answer { min-height:64px; }
+      .brand { font-size:17px; }.logo { width:38px;height:38px; }.game-head { margin-bottom:12px; }.progress-wrap { margin-right:12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="logo"><span>Q</span></div> Quiz Rush</div>
+    <div class="header-right">
+      <div class="pill">🏆 <span id="bestScore">0 pts</span></div>
+      <button class="pill sound" id="soundBtn" aria-label="Son">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen active" id="home">
+      <div class="home">
+        <div>
+          <div class="eyebrow">Défie le chrono</div>
+          <h1>Prêt à <em>jouer ?</em></h1>
+          <p class="intro">Répondez vite, accumulez les points et faites battre votre record. Dix questions vous attendent.</p>
+          <div class="topics" id="topics">
+            <button class="topic selected" data-topic="Culture"><span class="topic-icon">🌍</span> Culture générale</button>
+            <button class="topic" data-topic="Science"><span class="topic-icon">🧪</span> Sciences</button>
+            <button class="topic" data-topic="Cinema"><span class="topic-icon">🎬</span> Cinéma</button>
+            <button class="topic" data-topic="Sport"><span class="topic-icon">⚽</span> Sport</button>
+          </div>
+          <button class="start" id="startBtn">Commencer la partie →</button>
+        </div>
+        <div class="hero-card">
+          <div class="card-label">Temps restant</div>
+          <div class="mega-time"><span>15</span></div>
+          <div class="bubble b1">A</div><div class="bubble b2">B</div><div class="bubble b3">C</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="game-head">
+        <div class="progress-wrap"><div class="progress-meta"><span id="questionCount">Question 1 / 10</span><span id="scoreLive">0 pts</span></div><div class="track"><div class="bar" id="progress"></div></div></div>
+        <div class="pill" id="topicLabel">🌍 Culture</div>
+      </div>
+      <div class="question-card">
+        <div class="question-top"><div><div class="category" id="category">Culture générale</div><h2 id="questionText"></h2></div><div class="timer" id="timer"><strong id="timeText">15</strong></div></div>
+        <div class="answers" id="answers"></div>
+        <div class="game-foot"><button class="lifeline" id="lifeline">✂️ 50 / 50</button><span id="feedback" style="font-weight:900"></span></div>
+      </div>
+    </section>
+
+    <section class="screen" id="result">
+      <div class="result">
+        <div class="result-orb"><strong id="finalScore">0</strong></div>
+        <div class="eyebrow">Partie terminée</div><h2 id="resultTitle">Beau sprint !</h2><p id="resultText"></p>
+        <div class="stats"><div class="stat"><strong id="goodCount">0</strong><span>Bonnes réponses</span></div><div class="stat"><strong id="avgTime">0s</strong><span>Temps moyen</span></div><div class="stat"><strong id="bestLive">0</strong><span>Meilleur score</span></div></div>
+        <button class="start" id="againBtn">Rejouer →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const banks = {
+  Culture:[
+    ["Quel pays a offert la Statue de la Liberté aux États-Unis ?","France","Espagne","Italie","Royaume-Uni",0],
+    ["Quelle ville est surnommée la Ville Lumière ?","Lyon","Paris","Marseille","Nice",1],
+    ["Qui a peint la Joconde ?","Michel-Ange","Raphaël","Leonard de Vinci","Van Gogh",2],
+    ["Quelle est la capitale du Japon ?","Kyoto","Osaka","Tokyo","Nara",2],
+    ["Dans quel musée se trouve la Vénus de Milo ?","Louvre","Prado","British Museum","Vatican",0],
+    ["Quel fleuve traverse Paris ?","Rhône","Loire","Seine","Garonne",2],
+    ["Quel écrivain a créé Sherlock Holmes ?","Agatha Christie","Arthur Conan Doyle","Victor Hugo","Jules Verne",1],
+    ["Combien de continents compte-t-on habituellement ?","5","6","7","8",2],
+    ["Quel pays abrite Machu Picchu ?","Chili","Pérou","Bolivie","Mexique",1],
+    ["Quel langage a inspiré le nom de JavaScript ?","Java","Python","C++","Ruby",0]
+  ],
+  Science:[
+    ["Quelle planète est connue comme la planète rouge ?","Venus","Mars","Jupiter","Mercure",1],
+    ["Quel est le symbole chimique de l'or ?","Ag","Au","Fe","Go",1],
+    ["Combien de chromosomes possède l'humain moyen ?","23","32","46","48",2],
+    ["Quel gaz les plantes absorbent-elles ?","Oxygène","Azote","Dioxyde de carbone","Hydrogène",2],
+    ["Quelle est la vitesse approximative de la lumière ?","300 km/s","3 000 km/s","30 000 km/s","300 000 km/s",3],
+    ["Quel organe produit l'insuline ?","Foie","Pancréas","Rein","Poumon",1],
+    ["Quel est l'élément le plus abondant dans l'univers ?","Hélium","Oxygène","Hydrogène","Carbone",2],
+    ["Combien de pattes possède une araignée ?","6","8","10","12",1],
+    ["Quel scientifique a formulé les lois du mouvement ?","Newton","Galilée","Einstein","Darwin",0],
+    ["À quelle température l'eau bout-elle au niveau de la mer ?","50 °C","75 °C","100 °C","150 °C",2]
+  ],
+  Cinema:[
+    ["Qui réalise le film Inception ?","James Cameron","Christopher Nolan","David Fincher","Ridley Scott",1],
+    ["Dans quel film rencontre-t-on Dark Vador ?","Star Trek","Star Wars","Avatar","Matrix",1],
+    ["Quel acteur incarne Jack Sparrow ?","Johnny Depp","Brad Pitt","Tom Cruise","Leonardo DiCaprio",0],
+    ["Quel film met en scène le parc Jurassic ?","Le Monde perdu","Jurassic Park","Jumanji","King Kong",1],
+    ["Qui joue Forrest Gump ?","Tom Hanks","Kevin Costner","Robin Williams","Jim Carrey",0],
+    ["Quel dessin animé suit un jeune lion ?","Bambi","Le Roi lion","Tarzan","Madagascar",1],
+    ["Quel film comporte 'Que la force soit avec toi' ?","Matrix","Star Wars","Alien","Terminator",1],
+    ["Quel réalisateur a fait Titanic ?","James Cameron","Steven Spielberg","Martin Scorsese","Tim Burton",0],
+    ["Dans Harry Potter, qui est le sorcier à la cicatrice ?","Drago","Neville","Harry","Ron",2],
+    ["Quel super-héros est Bruce Wayne ?","Superman","Hulk","Batman","Flash",2]
+  ],
+  Sport:[
+    ["Combien de joueurs de football sont sur le terrain par équipe ?","9","10","11","12",2],
+    ["Dans quel sport utilise-t-on un ballon ovale ?","Basket-ball","Handball","Rugby","Volley-ball",2],
+    ["Combien de sets faut-il pour gagner à Roland-Garros chez les hommes ?","2","3","4","5",1],
+    ["Quel pays a remporté le plus de Coupes du monde de football ?","Allemagne","Argentine","Brésil","Italie",2],
+    ["Quelle couleur porte le maillot du leader du Tour de France ?","Vert","Bleu","Jaune","Rouge",2],
+    ["Combien de points vaut un essai au rugby ?","3","5","7","10",1],
+    ["Quel sport pratique une NBA ?","Baseball","Basket-ball","Football américain","Hockey",1],
+    ["Dans quel sport Michael Jordan est-il légendaire ?","Tennis","Basket-ball","Golf","Athlétisme",1],
+    ["Combien de joueurs composent une équipe de volley sur le terrain ?","5","6","7","8",1],
+    ["Aux Jeux olympiques, quelle couleur de anneau n'existe pas ?","Bleu","Vert","Orange","Noir",2]
+  ]
+};
+
+let topic="Culture", questions=[], index=0, score=0, correct=0, time=15, timerId=null, answered=false, lifelineUsed=false, sound=true, responseTimes=[];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let best=Number(localStorage.getItem("quizRushBest")||0); $("#bestScore").textContent=best+" pts";
+
+$$('.topic').forEach(b=>b.onclick=()=>{ $$('.topic').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); topic=b.dataset.topic; });
+$("#soundBtn").onclick=()=>{ sound=!sound; $("#soundBtn").textContent=sound?"🔊":"🔇"; };
+
+function show(id){ $$('.screen').forEach(s=>s.classList.remove('active')); $("#"+id).classList.add('active'); }
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function beep(freq=700,duration=.07){ if(!sound)return; try{const c=new(window.AudioContext||window.webkitAudioContext),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);o.start();o.stop(c.currentTime+duration)}catch(e){} }
+
+function start(){
+  questions=shuffle(banks[topic]).slice(0,10); index=0;score=0;correct=0;lifelineUsed=false;responseTimes=[];
+  $("#lifeline").classList.remove('used'); $("#lifeline").disabled=false;
+  const icons={Culture:"🌍",Science:"🧪",Cinema:"🎬",Sport:"⚽"}; $("#topicLabel").textContent=icons[topic]+" "+topic;
+  show('game');render();
+}
+
+function render(){
+  answered=false; time=15;clearInterval(timerId);const q=questions[index];
+  $("#questionCount").textContent=`Question ${index+1} / 10`; $("#scoreLive").textContent=score+" pts";
+  $("#progress").style.width=((index+1)*10)+"%"; $("#category").textContent=topic+" • "+(index+1);
+  $("#questionText").textContent=q[0]; $("#feedback").textContent="";
+  $("#answers").innerHTML="";
+  q.slice(1,5).forEach((text,i)=>{const b=document.createElement('button');b.className='answer';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${text}</span>`;b.onclick=()=>answer(i,b);$("#answers").appendChild(b)});
+  updateTimer(); timerId=setInterval(()=>{time--;updateTimer();if(time<=0){clearInterval(timerId);answer(-1,null)}},1000);
+}
+function updateTimer(){ $("#timeText").textContent=time; $("#timer").style.setProperty('--degrees',((time/15)*360)+'deg'); $("#timer").style.filter=time<=5?"saturate(1.8)":"none"; }
+
+function answer(choice,btn){
+  if(answered)return;answered=true;clearInterval(timerId);responseTimes.push(15-time);
+  const q=questions[index],good=q[5];
+  $$('.answer').forEach((b,i)=>{b.disabled=true;if(i===good)b.classList.add('correct');if(i===choice&&choice!==good)b.classList.add('wrong')});
+  if(choice===good){ const points=100+time*10;score+=points;correct++;$("#feedback").textContent="Bonne réponse +"+points;$("#feedback").style.color="#27c58a";beep(760,.09); }
+  else {$("#feedback").textContent=choice===-1?"Temps écoulé !":"Raté !";$("#feedback").style.color="#ff5d69";beep(180,.16)}
+  $("#scoreLive").textContent=score+" pts";
+  setTimeout(()=>{index++;if(index<10)render();else finish()},1100);
+}
+
+$("#lifeline").onclick=()=>{
+  if(lifelineUsed||answered)return;lifelineUsed=true;const q=questions[index],good=q[5];let removed=0;
+  $$('.answer').forEach((b,i)=>{if(i!==good&&removed<2){b.classList.add('hidden-answer');removed++}});
+  $("#lifeline").classList.add('used');$("#lifeline").disabled=true;
+};
+
+function finish(){
+  clearInterval(timerId); if(score>best){best=score;localStorage.setItem("quizRushBest",best)}
+  $("#finalScore").textContent=score;$("#goodCount").textContent=correct+" / 10";
+  $("#avgTime").textContent=(responseTimes.reduce((a,b)=>a+b,0)/10).toFixed(1)+" s";$("#bestLive").textContent=best;
+  $("#bestScore").textContent=best+" pts";
+  $("#resultTitle").textContent=correct>=8?"Excellent réflexe !":correct>=5?"Beau sprint !":"Encore un essai !";
+  $("#resultText").textContent=correct>=8?"Vous maîtrisez le thème. Votre nom mérite presque le tableau des scores.":"Chaque partie vous rend plus rapide. Retentez votre chance !";
+  show('result');
+}
+$("#startBtn").onclick=start; $("#againBtn").onclick=()=>show('home');
+</script>
+</body>
+</html>
